@@ -51,7 +51,8 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const createNewSession = async () => {
+  const createNewSession = async (retries = 2): Promise<void> => {
+    let willRetry = false;
     try {
       const sessionData = await sessionApi.createSession();
       const newSessionId = sessionData.data.sessionId;
@@ -59,9 +60,15 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
       setSessionId(newSessionId);
       setShowSelectCaseModal(true);
     } catch (error) {
-      console.error("Error creating session:", error);
+      if (retries > 0) {
+        willRetry = true;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await createNewSession(retries - 1);
+      } else {
+        console.error("Error creating session:", error);
+      }
     } finally {
-      setShowLoader(false);
+      if (!willRetry) setShowLoader(false);
     }
   };
 
@@ -80,7 +87,8 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
           if (
             !transformedSessionData ||
             !transformedSessionData.gameState ||
-            !transformedSessionData.selectedCase ||
+            transformedSessionData.selectedCase === undefined ||
+            transformedSessionData.selectedCase === null ||
             !transformedSessionData.openedCases ||
             !transformedSessionData.caseValues
           ) {
