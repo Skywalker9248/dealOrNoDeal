@@ -13,6 +13,8 @@ type gameContextType = {
   gameEndWinnings: number;
   gameEndType: 'deal_accepted' | 'all_opened' | null;
   selectedCaseValue: number | null;
+  showBackendErrorModal: boolean;
+  retryConnection: () => void;
   updateBankOffer: (newOffer: number) => void;
   updateSelectedCase: (newCase: number) => void;
   updateOpenedCases: (newCases: number[]) => void;

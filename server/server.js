@@ -10,7 +10,8 @@ const sessionController = require("./controllers/sessionController");
 
 const ALLOWED_ORIGINS = [
   "http://localhost:5173",
-  process.env.FRONTEND_URL || "https://deal-or-no-deal-five.vercel.app",
+  "https://deal-or-no-deal-five.vercel.app",
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
 ];
 
 const app = new Hono();
