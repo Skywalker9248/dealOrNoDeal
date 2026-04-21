@@ -18,7 +18,10 @@ const app = new Hono();
 app.use(
   "*",
   cors({
-    origin: ALLOWED_ORIGINS,
+    origin: (origin) => {
+      if (!origin) return origin;
+      return ALLOWED_ORIGINS.includes(origin) ? origin : null;
+    },
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type"],
     credentials: true,
