@@ -4,6 +4,7 @@ import { sessionApi } from "../src/api";
 import { BANKER_OFFER_TRIGGERS, GAME_STATE } from "../helpers/constants";
 import { transformSessionData } from "../helpers/utils";
 import Loader from "../src/components/loader";
+import BackendErrorModal from "../src/components/backendErrorModal";
 import {
   joinSession,
   leaveSession,
@@ -41,6 +42,8 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
   const [selectedCaseValue, setSelectedCaseValue] = useState<number | null>(
     null,
   );
+  const [showBackendErrorModal, setShowBackendErrorModal] =
+    useState<boolean>(false);
 
   const updateExistingSession = (sessionData: any) => {
     setGameState(GAME_STATE.PLAYING);
@@ -66,6 +69,7 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
         await createNewSession(retries - 1);
       } else {
         console.error("Error creating session:", error);
+        setShowBackendErrorModal(true);
       }
     } finally {
       if (!willRetry) setShowLoader(false);
@@ -244,6 +248,12 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
     setShowBankerModal(false);
   }, [sessionId, bankOffer]);
 
+  const retryConnection = useCallback(async () => {
+    setShowBackendErrorModal(false);
+    setShowLoader(true);
+    await createNewSession();
+  }, []);
+
   // Restart game - delete session and create new one
   const restartGame = useCallback(async () => {
     if (sessionId) {
@@ -290,6 +300,8 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
         gameEndWinnings,
         gameEndType,
         selectedCaseValue,
+        showBackendErrorModal,
+        retryConnection,
         updateBankOffer,
         updateSelectedCase,
         updateOpenedCases,
@@ -302,6 +314,7 @@ const GameProvider = ({ children }: { children: React.ReactNode }) => {
       }}
     >
       {showLoader && <Loader />}
+      <BackendErrorModal />
       {children}
     </GameContext.Provider>
   );
